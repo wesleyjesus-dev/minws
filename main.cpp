@@ -47,11 +47,22 @@ int main() {
     while (true) {
         socklen_t socklen = sizeof(sockaddr_in);
         sockaddr_in client_addr = {};
-        handle_connection(accept(socket_file_descriptor, (sockaddr*)&client_addr, &socklen));
+        int client_fd = accept(socket_file_descriptor, (sockaddr*)&client_addr, &socklen);
+        if (client_fd == -1) {
+            std::cout << "Error accepting connection" << std::endl;
+            continue;
+        }
+        int pid = fork();
+        if (pid == 0) {
+            close(socket_file_descriptor);
+            handle_connection(client_fd);
+            _exit(0);
+        }
+        close(client_fd);
     }
 
 
-    close(socket_file_descriptor);
+
 
     return 0;
 }
