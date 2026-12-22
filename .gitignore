@@ -1,0 +1,25 @@
+# Build
+cmake-build-*/
+build/
+out/
+
+# CMake (build na raiz do projeto)
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+CMakeUserPresets.json
+
+# Binarios e objetos
+*.o
+*.a
+*.dylib
+*.so
+*.out
+*.dSYM/
+
+# CLion / JetBrains
+.idea/
+
+# macOS
+.DS_Store
