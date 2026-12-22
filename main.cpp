@@ -3,6 +3,22 @@
 #include <arpa/inet.h>
 #include <unistd.h>
 
+void handle_connection(int client_fd) {
+    if (client_fd == -1) {
+        std::cout << "Error accepting connection" << std::endl;
+        return;
+    }
+
+    char buffer[1024];
+    ssize_t result = read(client_fd, buffer, sizeof(buffer));
+
+    std::cout.write(buffer, result);
+
+    std::string response = "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n\r\n<html><body><h1>Hello, World!</h1></body></html>";
+    write(client_fd, response.c_str(), response.size());
+    close(client_fd);
+}
+
 int main() {
     const int socket_file_descriptor = socket(AF_INET, SOCK_STREAM, 0);
 
@@ -28,23 +44,14 @@ int main() {
         return 1;
     }
 
-    socklen_t socklen = {};
-
-    int accept_fd = accept(socket_file_descriptor, (sockaddr*)&addr, &socklen);
-    if (accept_fd == -1) {
-        std::cout << "Error accepting connection" << std::endl;
-        return 1;
+    while (true) {
+        socklen_t socklen = sizeof(sockaddr_in);
+        sockaddr_in client_addr = {};
+        handle_connection(accept(socket_file_descriptor, (sockaddr*)&client_addr, &socklen));
     }
 
-    char buffer[1024];
-    ssize_t result = read(accept_fd, buffer, sizeof(buffer));
 
-    std::cout.write(buffer, result);
-
-    std::string response = "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n\r\n<html><body><h1>Hello, World!</h1></body></html>";
-    write(accept_fd, response.c_str(), response.size());
-    close(accept_fd);
     close(socket_file_descriptor);
 
-    return 0;// TIP See CLion help at <a href="https://www.jetbrains.com/help/clion/">jetbrains.com/help/clion/</a>. Also, you can try interactive lessons for CLion by selecting 'Help | Learn IDE Features' from the main menu.
+    return 0;
 }
