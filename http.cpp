@@ -16,20 +16,29 @@ std::string Http::get_route(char buffer[], ssize_t result) {
 }
 
 void Http::handler_request(int client_fd) {
-    if (client_fd == -1) {
-        std::cout << "Error accepting connection" << std::endl;
+    char buffer[1024];
+    ssize_t result = read(client_fd, buffer, sizeof(buffer));
+    // -1 = read error, 0 = client closed the connection
+    if (result <= 0) {
+        close(client_fd);
         return;
     }
 
-    char buffer[1024];
-    ssize_t result = read(client_fd, buffer, sizeof(buffer));
-
+#ifndef NDEBUG
     std::string route = get_route(buffer, result);
     std::cout << "Route: " << route << std::endl;
     std::cout.write(buffer, result);
     std::cout.flush();
+#endif
 
-    std::string response = "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n\r\n<html><body><h1>Hello, World!</h1></body></html>";
+    std::string body = "<html><body><h1>Hello, World!</h1></body></html>";
+    std::string response =
+        "HTTP/1.1 200 OK\r\n"
+        "Content-Type: text/html\r\n"
+        "Content-Length: " + std::to_string(body.size()) + "\r\n"
+        "Connection: close\r\n"
+        "\r\n" + body;
+
     write(client_fd, response.c_str(), response.size());
     close(client_fd);
 }

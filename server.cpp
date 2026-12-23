@@ -40,7 +40,7 @@ int Server::start(int port) {
         return 1;
     }
 
-    int listen_result = listen(socket_file_descriptor, 5);
+    int listen_result = listen(socket_file_descriptor, SOMAXCONN);
     if (listen_result == -1) {
         std::cout << "Error listening on socket" << std::endl;
         return 1;
